@@ -80,6 +80,13 @@ body {
     }
 }
 
+/* The homepage title is an h1 for document structure.
+   Keep the previous h2 scale so the hero composition does not grow. */
+.title-container #title {
+    font-size: 1.5em;
+    margin-block: 0.83em;
+}
+
 .title-container {
     position: relative;
     animation-name: title-fade-in-animation;
