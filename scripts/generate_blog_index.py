@@ -38,10 +38,18 @@ def load_posts() -> list[dict]:
     if not match:
         raise SystemExit(f"Could not find window.BLOG_POSTS in {POSTS_PATH}")
 
+    # posts.js is JavaScript, so its object keys are intentionally unquoted.
+    # Normalize only property names that immediately follow an object opener
+    # or comma; string values and their contents remain untouched.
+    array_source = re.sub(
+        r'([\\{,]\\s*)([A-Za-z_$][A-Za-z0-9_$]*)\\s*:',
+        r'\\1"\\2":',
+        match.group(1),
+    )
     try:
-        posts = json.loads(match.group(1))
+        posts = json.loads(array_source)
     except json.JSONDecodeError as exc:
-        raise SystemExit(f"{POSTS_PATH} must contain a JSON-compatible array: {exc}") from exc
+        raise SystemExit(f"{POSTS_PATH} contains an invalid BLOG_POSTS array: {exc}") from exc
 
     if not isinstance(posts, list):
         raise SystemExit("window.BLOG_POSTS must be an array.")
