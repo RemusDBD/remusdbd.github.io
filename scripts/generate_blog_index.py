@@ -42,7 +42,7 @@ def load_posts() -> list[dict]:
     # Normalize only property names that immediately follow an object opener
     # or comma; string values and their contents remain untouched.
     array_source = re.sub(
-        r'([,{]\s*)([A-Za-z_$][A-Za-z0-9_$]*)\s*:
+        r'([,{]\s*)([A-Za-z_$][A-Za-z0-9_$]*)\s*:',
         r'\1"\2":',
         match.group(1),
     )
