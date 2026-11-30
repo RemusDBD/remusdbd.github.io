@@ -1,22 +1,36 @@
 (() => {
-  const posts = Array.isArray(window.BLOG_POSTS) ? window.BLOG_POSTS : [];
   const postsEl = document.querySelector("#posts");
   const tagsEl = document.querySelector("#tags");
   const searchEl = document.querySelector("#search");
   const emptyEl = document.querySelector("#empty");
 
+  if (!postsEl || !tagsEl || !searchEl || !emptyEl) return;
+
+  // The post cards are pre-rendered in blog/index.html. This script only
+  // adds interactive filters; crawlers and no-JavaScript readers can see
+  // every article link directly in the delivered HTML.
+  const cards = [...postsEl.querySelectorAll(".post-card")];
   const state = { query: "", tag: "All" };
 
-  const escapeHtml = (value = "") =>
+  const escapeHtml = value =>
     String(value).replace(/[&<>"']/g, char => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
     }[char]));
 
-  const formatDate = date =>
-    new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day: "numeric" })
-      .format(new Date(date + "T00:00:00"));
+  const cardTags = card => {
+    try {
+      const tags = JSON.parse(card.dataset.tags || "[]");
+      return Array.isArray(tags) ? tags.filter(Boolean) : [];
+    } catch {
+      return [];
+    }
+  };
 
-  const allTags = [...new Set(posts.flatMap(post => post.tags || []))]
+  const allTags = [...new Set(cards.flatMap(cardTags))]
     .sort((a, b) => a.localeCompare(b));
 
   tagsEl.innerHTML = ["All", ...allTags].map(tag =>
@@ -26,47 +40,31 @@
   ).join("");
 
   function render() {
-    const query = state.query.trim().toLowerCase();
+    const query = state.query.trim().toLocaleLowerCase();
+    let visibleCount = 0;
 
-    const visible = posts
-      .slice()
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .filter(post => {
-        const haystack = [post.title, post.excerpt, ...(post.tags || [])]
-          .join(" ").toLowerCase();
-        const matchesQuery = !query || haystack.includes(query);
-        const matchesTag = state.tag === "All" || (post.tags || []).includes(state.tag);
-        return matchesQuery && matchesTag;
-      });
+    for (const card of cards) {
+      const matchesQuery = !query ||
+        card.textContent.toLocaleLowerCase().includes(query);
+      const matchesTag = state.tag === "All" ||
+        cardTags(card).includes(state.tag);
+      const visible = matchesQuery && matchesTag;
 
-    postsEl.innerHTML = visible.map(post => {
-      const tags = (post.tags || []).map(tag =>
-        '<span class="post-tag">' + escapeHtml(tag) + "</span>"
-      ).join("");
+      card.hidden = !visible;
+      if (visible) visibleCount += 1;
+    }
 
-      return `
-        <article class="post-card">
-          <div class="post-meta">
-            <time datetime="${escapeHtml(post.date)}">${formatDate(post.date)}</time>
-            ${post.readingTime ? "<span>·</span><span>" + escapeHtml(post.readingTime) + "</span>" : ""}
-          </div>
-          <h2><a href="${escapeHtml(post.url)}">${escapeHtml(post.title)}</a></h2>
-          <p>${escapeHtml(post.excerpt)}</p>
-          <div class="post-tags">${tags}</div>
-          <a class="read-more" href="${escapeHtml(post.url)}">Read article →</a>
-        </article>`;
-    }).join("");
-
-    emptyEl.hidden = visible.length !== 0;
+    emptyEl.hidden = visibleCount !== 0;
   }
 
   tagsEl.addEventListener("click", event => {
     const button = event.target.closest("[data-tag]");
-    if (!button) return;
+    if (!button || !tagsEl.contains(button)) return;
+
     state.tag = button.dataset.tag;
-    tagsEl.querySelectorAll(".tag").forEach(el =>
-      el.classList.toggle("active", el === button)
-    );
+    tagsEl.querySelectorAll(".tag").forEach(el => {
+      el.classList.toggle("active", el === button);
+    });
     render();
   });
 

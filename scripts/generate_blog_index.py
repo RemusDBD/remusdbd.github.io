@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Render crawlable blog cards and Blog JSON-LD from blog/posts.js.
+
+blog/posts.js remains the single editable source of post metadata.
+This script writes only the generated listing section and structured data
+inside blog/index.html; it preserves the page's hand-maintained header,
+toolbar, footer, and other markup.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlparse
+
+SITE = "https://remusdbd.github.io"
+POSTS_PATH = Path("blog/posts.js")
+INDEX_PATH = Path("blog/index.html")
+POSTS_SECTION_RE = re.compile(
+    r'(<section\b[^>]*\bid="posts"[^>]*>)[\s\S]*?(</section>)',
+    re.IGNORECASE,
+)
+JSON_LD_RE = re.compile(
+    r'<script\b(?=[^>]*type="application/ld\+json")[^>]*>[\s\S]*?</script>',
+    re.IGNORECASE,
+)
+
+
+def load_posts() -> list[dict]:
+    source = POSTS_PATH.read_text(encoding="utf-8")
+    match = re.search(
+        r"window\.BLOG_POSTS\s*=\s*(\[[\s\S]*?\])\s*;",
+        source,
+    )
+    if not match:
+        raise SystemExit(f"Could not find window.BLOG_POSTS in {POSTS_PATH}")
+
+    try:
+        posts = json.loads(match.group(1))
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"{POSTS_PATH} must contain a JSON-compatible array: {exc}") from exc
+
+    if not isinstance(posts, list):
+        raise SystemExit("window.BLOG_POSTS must be an array.")
+
+    for index, post in enumerate(posts, start=1):
+        if not isinstance(post, dict):
+            raise SystemExit(f"Post #{index} must be an object.")
+
+        for field in ("title", "date", "url"):
+            if not isinstance(post.get(field), str) or not post[field].strip():
+                raise SystemExit(f"Post #{index} is missing required field: {field}")
+
+        try:
+            datetime.strptime(post["date"], "%Y-%m-%d")
+        except ValueError as exc:
+            raise SystemExit(
+                f"Post #{index} has a non-ISO date {post['date']!r}; use YYYY-MM-DD."
+            ) from exc
+
+        parsed = urlparse(post["url"])
+        if parsed.scheme or parsed.netloc or not parsed.path.startswith("/blog/"):
+            raise SystemExit(
+                f"Post #{index} URL must be a local /blog/ path: {post['url']!r}"
+            )
+
+        article_file = Path("blog") / parsed.path.removeprefix("/blog/") / "index.html"
+        if not article_file.is_file():
+            raise SystemExit(
+                f"Post #{index} points to a missing article page: {article_file}"
+            )
+
+        tags = post.get("tags") or []
+        if not isinstance(tags, list):
+            raise SystemExit(f"Post #{index} tags must be an array.")
+        post["tags"] = [str(tag).strip() for tag in tags if str(tag).strip()]
+        post["excerpt"] = str(post.get("excerpt") or "").strip()
+        post["readingTime"] = str(post.get("readingTime") or "").strip()
+
+    # Python's sort is stable, so posts sharing a date retain their order in posts.js.
+    return sorted(posts, key=lambda post: post["date"], reverse=True)
+
+
+def render_card(post: dict) -> str:
+    esc = lambda value: html.escape(str(value), quote=True)
+    tags_json = json.dumps(post["tags"], ensure_ascii=False, separators=(",", ":"))
+    tags_attribute = esc(tags_json)
+
+    meta = f'<time datetime="{esc(post["date"])}">{esc(post["date"])}</time>'
+    if post["readingTime"]:
+        meta += f'<span>·</span><span>{esc(post["readingTime"])}</span>'
+
+    excerpt = f'\n          <p>{esc(post["excerpt"])}</p>' if post["excerpt"] else ""
+    tags_html = "".join(
+        f'<span class="post-tag">{esc(tag)}</span>' for tag in post["tags"]
+    )
+    tags_block = (
+        f'\n          <div class="post-tags">{tags_html}</div>'
+        if tags_html
+        else ""
+    )
+
+    return f'''      <article class="post-card" data-tags="{tags_attribute}">
+        <div class="post-meta">{meta}</div>
+        <h2><a href="{esc(post["url"])}">{esc(post["title"])}</a></h2>{excerpt}{tags_block}
+        <a class="read-more" href="{esc(post["url"])}">Read article →</a>
+      </article>'''
+
+
+def render_json_ld(posts: list[dict]) -> str:
+    blog_posts = []
+    for post in posts:
+        article_url = SITE + post["url"]
+        item = {
+            "@type": "BlogPosting",
+            "headline": post["title"],
+            "url": article_url,
+            "mainEntityOfPage": article_url,
+            "datePublished": post["date"],
+            "author": {
+                "@type": "Person",
+                "name": "RemusDBD",
+                "url": SITE + "/",
+            },
+        }
+        if post["excerpt"]:
+            item["description"] = post["excerpt"]
+        if post["tags"]:
+            item["keywords"] = post["tags"]
+        blog_posts.append(item)
+
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "@id": SITE + "/blog/#blog",
+        "name": "Empower true potential and escape the structure",
+        "description": "My rambling rant collection that may eventually align with my true nature",
+        "url": SITE + "/blog/",
+        "author": {
+            "@type": "Person",
+            "name": "RemusDBD",
+            "url": SITE + "/",
+        },
+        "blogPost": blog_posts,
+    }
+    # Escape HTML-significant characters inside script data.
+    payload = json.dumps(data, ensure_ascii=False, indent=2)
+    payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return (
+        '<script type="application/ld+json" id="blog-jsonld">\n'
+        + payload
+        + "\n</script>"
+    )
+
+
+def main() -> None:
+    posts = load_posts()
+    page = INDEX_PATH.read_text(encoding="utf-8")
+
+    section_match = POSTS_SECTION_RE.search(page)
+    if not section_match:
+        raise SystemExit(f'Could not find <section id="posts"> in {INDEX_PATH}')
+    cards_html = "\n".join(render_card(post) for post in posts)
+    page = POSTS_SECTION_RE.sub(
+        lambda match: match.group(1) + "\n" + cards_html + "\n    " + match.group(2),
+        page,
+        count=1,
+    )
+
+    if not JSON_LD_RE.search(page):
+        raise SystemExit(f"Could not find the JSON-LD script in {INDEX_PATH}")
+    page = JSON_LD_RE.sub(render_json_ld(posts), page, count=1)
+
+    replacements = [
+        (
+            r"<title>[\s\S]*?</title>",
+            "<title>Blog — Empower true potential and escape the structure</title>",
+        ),
+        (
+            r'<meta property="og:title"[^>]*>',
+            '<meta property="og:title" content="Blog — Empower true potential and escape the structure" />',
+        ),
+        (
+            r'<meta name="description"[^>]*>',
+            '<meta name="description" content="My rambling rant collection that may eventually align with my true nature" />',
+        ),
+        (
+            r'<meta property="og:url"[^>]*>',
+            '<meta property="og:url" content="https://remusdbd.github.io/blog/" />',
+        ),
+    ]
+    for pattern, replacement in replacements:
+        page, count = re.subn(pattern, replacement, page, count=1, flags=re.IGNORECASE)
+        if count != 1:
+            raise SystemExit(f"Could not update required head element: {pattern}")
+
+    if '<meta property="og:description"' not in page:
+        page = page.replace(
+            '<meta name="description" content="My rambling rant collection that may eventually align with my true nature" />',
+            '<meta name="description" content="My rambling rant collection that may eventually align with my true nature" />\n'
+            '  <meta property="og:description" content="My rambling rant collection that may eventually align with my true nature" />',
+            1,
+        )
+
+    if '<meta name="author"' not in page:
+        page = page.replace(
+            '<meta name="description"',
+            '<meta name="author" content="RemusDBD" />\n  <meta name="description"',
+            1,
+        )
+
+    if 'rel="alternate" type="text/plain"' not in page:
+        page = page.replace(
+            '<link rel="canonical" href="https://remusdbd.github.io/blog/" />',
+            '<link rel="canonical" href="https://remusdbd.github.io/blog/" />\n'
+            '  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context" />\n'
+            '  <link rel="describedby" href="https://remusdbd.github.io/llms.txt" />',
+            1,
+        )
+
+    page = page.replace("<h2>Post</h2>", "<h1>Posts</h1>")
+    page = page.replace('  <script src="/blog/posts.js"></script>\n', "")
+
+    INDEX_PATH.write_text(page, encoding="utf-8")
+    print(f"Generated {INDEX_PATH}: {len(posts)} static post cards and Blog JSON-LD entries.")
+
+
+if __name__ == "__main__":
+    main()
