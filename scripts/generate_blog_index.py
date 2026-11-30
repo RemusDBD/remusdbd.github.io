@@ -12,6 +12,7 @@ from __future__ import annotations
 import html
 import json
 import re
+from html.parser import HTMLParser
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
@@ -27,6 +28,18 @@ JSON_LD_RE = re.compile(
     r'<script\b(?=[^>]*type="application/ld\+json")[^>]*>[\s\S]*?</script>',
     re.IGNORECASE,
 )
+
+
+class ArticleLanguageParser(HTMLParser):
+    """Read the declared source language from an article's root html element."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.language = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "html" and self.language is None:
+            self.language = dict(attrs).get("lang")
 
 
 def load_posts() -> list[dict]:
@@ -81,6 +94,20 @@ def load_posts() -> list[dict]:
                 f"Post #{index} points to a missing article page: {article_file}"
             )
 
+        language_parser = ArticleLanguageParser()
+        language_parser.feed(article_file.read_text(encoding="utf-8"))
+        language_parser.close()
+        language = language_parser.language
+        if not language:
+            raise SystemExit(
+                f"Post #{index} article has no root html lang attribute: {article_file}"
+            )
+        if not re.fullmatch(r"[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*", language):
+            raise SystemExit(
+                f"Post #{index} has an invalid BCP 47 language tag {language!r}: {article_file}"
+            )
+        post["inLanguage"] = language
+
         tags = post.get("tags") or []
         if not isinstance(tags, list):
             raise SystemExit(f"Post #{index} tags must be an array.")
@@ -111,7 +138,7 @@ def render_card(post: dict) -> str:
         else ""
     )
 
-    return f'''      <article class="post-card" data-tags="{tags_attribute}">
+    return f'''      <article class="post-card" lang="{esc(post["inLanguage"])}" data-tags="{tags_attribute}">
         <div class="post-meta">{meta}</div>
         <h2><a href="{esc(post["url"])}">{esc(post["title"])}</a></h2>{excerpt}{tags_block}
         <a class="read-more" href="{esc(post["url"])}">Read article →</a>
@@ -128,6 +155,7 @@ def render_json_ld(posts: list[dict]) -> str:
             "url": article_url,
             "mainEntityOfPage": article_url,
             "datePublished": post["date"],
+            "inLanguage": post["inLanguage"],
             "author": {"@id": SITE + "/#person"},
         }
         if post["excerpt"]:
@@ -225,7 +253,7 @@ def main() -> None:
     page = page.replace('  <script src="/blog/posts.js"></script>\n', "")
 
     INDEX_PATH.write_text(page, encoding="utf-8")
-    print(f"Generated {INDEX_PATH}: {len(posts)} static post cards and Blog JSON-LD entries.")
+    print(f"Generated {INDEX_PATH}: {len(posts)} static post cards with source-language metadata and Blog JSON-LD entries.")
 
 
 if __name__ == "__main__":
