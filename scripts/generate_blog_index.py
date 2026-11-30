@@ -128,11 +128,7 @@ def render_json_ld(posts: list[dict]) -> str:
             "url": article_url,
             "mainEntityOfPage": article_url,
             "datePublished": post["date"],
-            "author": {
-                "@type": "Person",
-                "name": "RemusDBD",
-                "url": SITE + "/",
-            },
+            "author": {"@id": SITE + "/#person"},
         }
         if post["excerpt"]:
             item["description"] = post["excerpt"]
@@ -147,11 +143,7 @@ def render_json_ld(posts: list[dict]) -> str:
         "name": "Empower true potential and escape the structure",
         "description": "My rambling rant collection that may eventually align with my true nature",
         "url": SITE + "/blog/",
-        "author": {
-            "@type": "Person",
-            "name": "RemusDBD",
-            "url": SITE + "/",
-        },
+        "author": {"@id": SITE + "/#person"},
         "blogPost": blog_posts,
     }
     # Escape HTML-significant characters inside script data.
