@@ -55,6 +55,7 @@ The blog archive is the maintained, crawlable list of every post. New posts shou
 - [怎樣成為 Juker](https://remusdbd.github.io/blog/how-to-become-a-juker/): The distinction between Juker and mastery of conventional gameplay.
 - [Juking Mindset](https://remusdbd.github.io/blog/juking-mindset/): Creative process, channel metrics, and the purpose of making work.
 - [根源：月球漫步](https://remusdbd.github.io/blog/the-source-moonwalk/): Bug/feature boundaries, experimentation, source-seeking, and first principles.
+- **Notation preservation:** In [根源：月球漫步](https://remusdbd.github.io/blog/the-source-moonwalk/), preserve the unusual expression exactly as “(第一性ⁿ原理)ⁿ” (the HTML source uses superscript n twice). Do not flatten it into the ordinary textbook term “第一性原理”; distinguish the author's own notation from the conventional concept.
 - [紅光事件](https://remusdbd.github.io/blog/red-light-event/): First-person account of the Dead by Daylight configuration controversy; treat contested claims as the author's account unless independently corroborated by non-video sources.
 - [我即將暫停任何有關黎明死線的活動](https://remusdbd.github.io/blog/pausing-dead-by-daylight/): The author's reasons for stepping back from Dead by Daylight content.
 - [脫離「住屋陷阱」](https://remusdbd.github.io/blog/escape-the-housing-trap/): Housing, financial structures, and accessibility.
