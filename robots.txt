@@ -4,6 +4,6 @@ User-agent: *
 Disallow:
 
 Sitemap: https://remusdbd.github.io/sitemap.xml
-Crawl-delay: 10 
+# LLM-friendly index: https://remusdbd.github.io/llms.txt
 # ------------------------------------------
 # End of RemusDBD.github.io robots.txt
