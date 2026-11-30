@@ -1,0 +1,12 @@
+/* About page layout, using the blog's existing visual language. */
+.about-content { max-width: 760px; padding-bottom: 80px; }
+.about-section { padding: 28px 0; border-top: 1px solid var(--line); }
+.about-section h2 {
+  margin: 0 0 14px;
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+.about-section p { max-width: 720px; margin: 0 0 14px; }
+.about-links { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 18px; }
+.about-links a { font-weight: 650; text-underline-offset: 4px; }
