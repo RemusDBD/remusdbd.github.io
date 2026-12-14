@@ -7,6 +7,13 @@
 
 window.BLOG_POSTS = [
   {
+    title: "我骨中的骨，肉中的肉、涯てより開く",
+    date: "2026-12-14",
+    tags: [],
+    excerpt: "",
+    url: "/blog/bone-of-my-bones-flesh-of-my-flesh-hate-yori-hiraku/"
+  },
+  {
     title: "Rigged Workplace Only Protect the Star",
     date: "2026-11-14",
     tags: [],
