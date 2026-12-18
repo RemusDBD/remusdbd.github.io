@@ -7,6 +7,13 @@
 
 window.BLOG_POSTS = [
   {
+    title: "Working as intended",
+    date: "2026-12-18",
+    tags: [],
+    excerpt: "",
+    url: "/blog/working-as-intended/"
+  },
+  {
     title: "我骨中的骨，肉中的肉、涯てより開く",
     date: "2026-12-14",
     tags: [],
