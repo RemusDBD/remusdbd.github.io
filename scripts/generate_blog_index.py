@@ -175,7 +175,10 @@ def main() -> None:
     section_match = POSTS_SECTION_RE.search(page)
     if not section_match:
         raise SystemExit(f'Could not find <section id="posts"> in {INDEX_PATH}')
-    cards_html = "\n".join(\n        render_chapter(post, len(posts) - index)\n        for index, post in enumerate(posts)\n    )
+    cards_html = "\n".join(
+        render_chapter(post, len(posts) - index)
+        for index, post in enumerate(posts)
+    )
     page = POSTS_SECTION_RE.sub(
         lambda match: match.group(1) + "\n" + cards_html + "\n    " + match.group(2),
         page,

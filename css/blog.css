@@ -84,6 +84,7 @@ h1 {
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
   scroll-padding-inline: 1rem;
+  scroll-behavior: auto;
   direction: ltr;
   border-top: 2px solid var(--text);
   border-bottom: 1px solid var(--line);
