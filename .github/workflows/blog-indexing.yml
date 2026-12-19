@@ -9,6 +9,7 @@ on:
       - "blog/*.html"
       - "blog/posts.js"
       - "scripts/generate_blog_index.py"
+      - "scripts/generate_blog_articles.py"
       - "scripts/generate_sitemap.py"
       - "scripts/notify_indexnow.py"
       - ".github/workflows/blog-indexing.yml"
@@ -48,6 +49,9 @@ jobs:
             blog/*.html
           separator: "\n"
 
+      - name: Generate static article readers
+        run: python scripts/generate_blog_articles.py
+
       - name: Generate static blog archive
         run: python scripts/generate_blog_index.py
 
@@ -57,27 +61,28 @@ jobs:
       - name: Commit generated blog archive and sitemap if changed
         id: sitemap
         run: |
-          if git diff --quiet -- blog/index.html sitemap.xml; then
+          if git diff --quiet -- blog/index.html sitemap.xml blog/*/index.html; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Blog archive and sitemap are already up to date."
+            echo "Blog readers, archive and sitemap are already up to date."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
             # Generated files may be based on a checkout that is now behind main.
             # Stash them, rebase, discard the stale output, and regenerate.
-            git stash push -m "generated blog index and sitemap before sync" -- blog/index.html sitemap.xml
+            git stash push -m "generated blog readers, index and sitemap before sync" -- blog/index.html sitemap.xml blog/*/index.html
             git fetch origin main
             git rebase origin/main
             git stash drop
 
+            python scripts/generate_blog_articles.py
             python scripts/generate_blog_index.py
             python scripts/generate_sitemap.py
 
-            git add blog/index.html sitemap.xml
+            git add blog/index.html sitemap.xml blog/*/index.html
             if git diff --cached --quiet; then
               echo "changed=false" >> "$GITHUB_OUTPUT"
-              echo "Generated blog archive and sitemap match the latest main."
+              echo "Generated blog readers, archive and sitemap match the latest main."
             else
               git commit -m "chore: refresh static blog archive and sitemap"
               git push origin HEAD:main
