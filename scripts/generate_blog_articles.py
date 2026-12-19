@@ -138,13 +138,11 @@ def render_chapter_colophon(chapter_number: int) -> str:
     email_id = f"chapter-subscription-email-{chapter_number:02d}"
     return "\n".join([
         '    <section class="chapter-colophon" aria-label="Email chapter updates">',
-        '      <p class="colophon-note">連載追更 · 新章直達信箱</p>',
         '      <form class="quiet-form" data-subscription-form method="post">',
         f'        <label class="sr-only" for="{email_id}">Email address</label>',
         f'        <input id="{email_id}" type="email" name="email" placeholder="your@email.com" autocomplete="email" required disabled>',
         '        <button type="submit" disabled>訂閱 →</button>',
         '      </form>',
-        '      <p class="subscription-status" data-subscription-status aria-live="polite">電子郵件訂閱尚未啟用。可先使用 RSS 閱讀新章。</p>',
         '    </section>',
     ])
 
