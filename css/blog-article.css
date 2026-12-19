@@ -60,14 +60,14 @@ nav a:hover, nav a[aria-current="page"] { color: var(--text); }
 
 .book-spread {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, var(--reading-width)) 3.5rem;
+  grid-template-columns: 3rem minmax(0, var(--reading-width)) 3rem;
   justify-content: center;
   align-items: start;
-  column-gap: clamp(2rem, 5vw, 4rem);
+  column-gap: clamp(1rem, 3vw, 2rem);
   width: min(100%, 1160px);
   min-height: calc(100vh - 148px);
   margin-inline: auto;
-  padding: 3rem 2rem 4rem;
+  padding: 3rem 1.5rem 4rem;
 }
 
 .side-rail {
