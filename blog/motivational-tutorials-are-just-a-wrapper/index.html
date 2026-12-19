@@ -10,7 +10,8 @@
 
   <link rel="canonical" href="https://remusdbd.github.io/blog/motivational-tutorials-are-just-a-wrapper/">
 
-  <link rel="stylesheet" href="/css/blog.css">
+  <link rel="stylesheet" href="/css/blog-article.css">
+  <link rel="alternate" type="application/rss+xml" title="RemusDBD RSS Feed" href="https://remusdbd.github.io/feed.xml">
 </head>
 
 <body>
@@ -25,18 +26,13 @@
     </div>
   </header>
 
-  <main class="container">
-    <article class="article">
-
-      <p class="eyebrow">黎明死線</p>
-
-      <h2>激勵教學 只是個包裝而已 我花了幾年時間去沉澱出來...</h2>
-
-      <p class="post-meta">2024-09-24 · 10 min read</p>
-
-      <hr>
-
-      <p>
+  <main class="book-spread" data-reader-layout="light-novel">
+  <aside class="side-rail rail-left" aria-label="Book navigation">
+    <a class="rail-toc" href="/blog/" aria-label="Return to table of contents">目次</a>
+    <a class="rail-link next" href="/blog/dont-stand-still/" aria-label="下一話: 不要願地踏步"><span class="sub" aria-hidden="true">下一話</span><span class="rail-link-title">不要願地踏步</span></a>
+  </aside>
+  <article class="article-body" lang="zh-Hant">
+<p>
         這是很糟糕，其中一部影片我用了很破的麥克風，就是你買手機會附送的那種。
       </p>
 
@@ -70,7 +66,7 @@
 
       <p><strong>大眾們，醒醒。</strong></p>
 
-      <h3>我一直希望這類影片能被製作出來</h3>
+      <h2>我一直希望這類影片能被製作出來</h2>
 
       <p>
         話說回頭，這類影片，我一直希望能被製作出來。
@@ -92,7 +88,7 @@
         看你怎樣玩一款遊戲，代表着你是怎樣的人，而表現出怎樣的遊戲畫面。
       </p>
 
-      <h3>曾經的我，也有過於自大的一面</h3>
+      <h2>曾經的我，也有過於自大的一面</h2>
 
       <p>
         可惜的是，曾經的我，也有着過於自大的一面，而為我在這社群裡帶來不少麻煩跟困擾。
@@ -114,7 +110,7 @@
         在這段時間唯有用現實工作來麻木自己。
       </p>
 
-      <h3>我從小都沒有成為奴隸的天份</h3>
+      <h2>我從小都沒有成為奴隸的天份</h2>
 
       <p>
         可是，我從小都沒有成為奴隸的天份。
@@ -134,15 +130,34 @@
 
       <p><strong>大眾們，醒醒。</strong></p>
 
-    </article>
-  </main>
+    <section class="chapter-colophon" aria-label="Email chapter updates">
+      <p class="colophon-note">連載追更 · 新章直達信箱</p>
+      <form class="quiet-form" data-subscription-form method="get">
+        <label class="sr-only" for="chapter-subscription-email-03">Email address</label>
+        <input id="chapter-subscription-email-03" type="email" name="email" placeholder="your@email.com" autocomplete="email" required disabled>
+        <button type="submit" disabled>訂閱 →</button>
+      </form>
+      <p class="subscription-status" data-subscription-status aria-live="polite">電子郵件訂閱尚未啟用。可先使用 RSS 閱讀新章。</p>
+
+    </section>
+  </article>
+  <aside class="side-rail rail-right" aria-label="Chapter information and navigation">
+    <h1 class="vertical-header">
+      <span class="chapter-meta">第 03 話 · 2024.09.24</span>
+      <span class="chapter-name">激勵教學 只是個包裝而已 我花了幾年時間去沉澱出來...</span>
+    </h1>
+    <a class="rail-link previous" href="/blog/red-light-event/" aria-label="上一話: 紅光事件"><span class="sub" aria-hidden="true">上一話</span><span class="rail-link-title">紅光事件</span></a>
+  </aside>
+</main>
 
   <footer class="site-footer">
     <div class="container">
       <a href="/">About me</a>
+      <a class="rss-link" href="/feed.xml">RSS</a>
       <span>My rambling rant collection that may eventually align with my true nature</span>
     </div>
   </footer>
 
+  <script src="/blog/blog.js"></script>
 </body>
 </html>

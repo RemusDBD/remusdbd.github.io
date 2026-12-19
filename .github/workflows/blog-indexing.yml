@@ -8,11 +8,17 @@ on:
       - "blog/**/*.html"
       - "blog/*.html"
       - "blog/posts.js"
+      - "index.html"
+      - "about/index.html"
+      - "llms.txt"
       - "scripts/generate_blog_index.py"
+      - "scripts/generate_blog_articles.py"
+      - "scripts/generate_rss_feed.py"
       - "scripts/generate_sitemap.py"
       - "scripts/notify_indexnow.py"
       - ".github/workflows/blog-indexing.yml"
       - "sitemap.xml"
+      - "feed.xml"
   schedule:
     - cron: "23 5 * * 1"
   workflow_dispatch:
@@ -48,8 +54,55 @@ jobs:
             blog/*.html
           separator: "\n"
 
+      - name: Generate static article readers
+        run: python scripts/generate_blog_articles.py
+
       - name: Generate static blog archive
         run: python scripts/generate_blog_index.py
+
+      - name: Generate RSS 2.0 feed
+        run: python scripts/generate_rss_feed.py
+
+      - name: Validate generated blog and RSS files
+        run: |
+          python - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          sys.path.insert(0, "scripts")
+          from generate_blog_index import load_posts
+
+          posts = load_posts()
+          feed = ET.parse("feed.xml").getroot()
+          assert feed.tag == "rss" and feed.attrib.get("version") == "2.0"
+          items = feed.findall("./channel/item")
+          assert len(posts) == 13, len(posts)
+          assert len(items) == len(posts), (len(items), len(posts))
+          seen = set()
+          for index, (item, post) in enumerate(zip(items, posts)):
+              for field in ("title", "link", "guid", "pubDate", "description"):
+                  value = item.findtext(field, default="").strip()
+                  assert value, f"RSS item missing {field}"
+              canonical = "https://remusdbd.github.io" + post["url"]
+              assert item.findtext("link").strip() == canonical, canonical
+              assert item.findtext("guid").strip() == canonical, canonical
+              assert item.findtext("title").startswith(f"第 {len(posts) - index:02d} 話 · "), post["title"]
+              assert item.findtext("pubDate").endswith("00:00:00 GMT"), post["date"]
+              guid = item.findtext("guid").strip()
+              assert guid not in seen, f"Duplicate RSS GUID: {guid}"
+              seen.add(guid)
+          for discovery_page in ("index.html", "about/index.html", "blog/index.html"):
+              page = Path(discovery_page).read_text(encoding="utf-8")
+              assert 'type="application/rss+xml"' in page, discovery_page
+          for post in posts:
+              path = Path("blog") / post["url"].removeprefix("/blog/") / "index.html"
+              page = path.read_text(encoding="utf-8")
+              assert page.count('class="chapter-colophon"') == 1, path
+              assert 'class="rss-link" href="/feed.xml"' in page, path
+              assert 'src="/blog/blog.js"' in page, path
+              assert 'type="application/rss+xml"' in page, path
+          print(f"Validated {len(items)} RSS items and {len(posts)} chapter pages.")
+          PY
 
       - name: Generate sitemap
         run: python scripts/generate_sitemap.py
@@ -57,27 +110,29 @@ jobs:
       - name: Commit generated blog archive and sitemap if changed
         id: sitemap
         run: |
-          if git diff --quiet -- blog/index.html sitemap.xml; then
+          if git diff --quiet -- index.html about/index.html llms.txt blog/index.html feed.xml sitemap.xml blog/*/index.html; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Blog archive and sitemap are already up to date."
+            echo "Blog readers, RSS feed, archive and sitemap are already up to date."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
             # Generated files may be based on a checkout that is now behind main.
             # Stash them, rebase, discard the stale output, and regenerate.
-            git stash push -m "generated blog index and sitemap before sync" -- blog/index.html sitemap.xml
+            git stash push -m "generated blog readers, index, RSS and sitemap before sync" -- index.html about/index.html llms.txt blog/index.html feed.xml sitemap.xml blog/*/index.html
             git fetch origin main
             git rebase origin/main
             git stash drop
 
+            python scripts/generate_blog_articles.py
             python scripts/generate_blog_index.py
+            python scripts/generate_rss_feed.py
             python scripts/generate_sitemap.py
 
-            git add blog/index.html sitemap.xml
+            git add index.html about/index.html llms.txt blog/index.html feed.xml sitemap.xml blog/*/index.html
             if git diff --cached --quiet; then
               echo "changed=false" >> "$GITHUB_OUTPUT"
-              echo "Generated blog archive and sitemap match the latest main."
+              echo "Generated blog readers, RSS feed, archive and sitemap match the latest main."
             else
               git commit -m "chore: refresh static blog archive and sitemap"
               git push origin HEAD:main

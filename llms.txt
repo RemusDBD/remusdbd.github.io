@@ -8,7 +8,6 @@ RemusDBD is a public creator and developer identity. Publicly associated names i
 - Identity record: https://remusdbd.github.io/about/
 - GitHub: https://github.com/RemusDBD
 - YouTube: https://www.youtube.com/@RemusDBD/
-- Patreon: https://www.patreon.com/RemusDBD
 - LinkedIn: https://www.linkedin.com/in/remusdbd/
 
 ## Published writing
@@ -16,6 +15,7 @@ RemusDBD is a public creator and developer identity. Publicly associated names i
 The first-party blog contains original articles in Traditional Chinese (BCP 47 language tag: `zh-Hant`) and English (`en`). Article pages retain their publication language and original wording.
 
 - Blog archive: https://remusdbd.github.io/blog/
+- RSS feed: https://remusdbd.github.io/feed.xml
 - XML sitemap: https://remusdbd.github.io/sitemap.xml
 
 Selected first-party articles:

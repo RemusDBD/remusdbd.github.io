@@ -10,7 +10,8 @@
 
   <link rel="canonical" href="https://remusdbd.github.io/blog/escape-the-housing-trap/">
 
-  <link rel="stylesheet" href="/css/blog.css">
+  <link rel="stylesheet" href="/css/blog-article.css">
+  <link rel="alternate" type="application/rss+xml" title="RemusDBD RSS Feed" href="https://remusdbd.github.io/feed.xml">
 </head>
 
 <body>
@@ -25,18 +26,13 @@
     </div>
   </header>
 
-  <main class="container">
-    <article class="article">
-
-      <p class="eyebrow">住屋 · 投資 · 樓市 · 生活</p>
-
-      <h2>脫離「住屋陷阱」</h2>
-
-      <p class="post-meta">2024-09-26</p>
-
-      <hr>
-
-      <p>
+  <main class="book-spread" data-reader-layout="light-novel">
+  <aside class="side-rail rail-left" aria-label="Book navigation">
+    <a class="rail-toc" href="/blog/" aria-label="Return to table of contents">目次</a>
+    <a class="rail-link next" href="/blog/how-to-become-a-juker/" aria-label="下一話: 怎樣成為 Juker"><span class="sub" aria-hidden="true">下一話</span><span class="rail-link-title">怎樣成為 Juker</span></a>
+  </aside>
+  <article class="article-body" lang="zh-Hant">
+<p>
         偶然看到 YT 影片 <a href="https://www.youtube.com/watch?v=OtJD45cTV9c" target="_blank" rel="noopener noreferrer">We Are In A Housing Trap. Can We Escape?</a>，而有感而發。
       </p>
 
@@ -296,7 +292,7 @@
         也就被陷阱了。
       </p>
 
-      <h3>這不是一刀切能解決的問題</h3>
+      <h2>這不是一刀切能解決的問題</h2>
 
       <p>
         解決這問題，沒有一刀切的解決方案，
@@ -430,7 +426,7 @@
         然後只用短視的角度解決短暫的問題。
       </p>
 
-      <h3>低資產住宅可以怎樣成為金融產品？</h3>
+      <h2>低資產住宅可以怎樣成為金融產品？</h2>
 
       <p>
         實質的問題是，
@@ -496,15 +492,34 @@
         但，這確確實實是一個多方面可持續的環境。
       </p>
 
-    </article>
-  </main>
+    <section class="chapter-colophon" aria-label="Email chapter updates">
+      <p class="colophon-note">連載追更 · 新章直達信箱</p>
+      <form class="quiet-form" data-subscription-form method="get">
+        <label class="sr-only" for="chapter-subscription-email-06">Email address</label>
+        <input id="chapter-subscription-email-06" type="email" name="email" placeholder="your@email.com" autocomplete="email" required disabled>
+        <button type="submit" disabled>訂閱 →</button>
+      </form>
+      <p class="subscription-status" data-subscription-status aria-live="polite">電子郵件訂閱尚未啟用。可先使用 RSS 閱讀新章。</p>
+
+    </section>
+  </article>
+  <aside class="side-rail rail-right" aria-label="Chapter information and navigation">
+    <h1 class="vertical-header">
+      <span class="chapter-meta">第 06 話 · 2024.09.26</span>
+      <span class="chapter-name">脫離「住屋陷阱」</span>
+    </h1>
+    <a class="rail-link previous" href="/blog/juking-mindset/" aria-label="上一話: Juking Mindset"><span class="sub" aria-hidden="true">上一話</span><span class="rail-link-title">Juking Mindset</span></a>
+  </aside>
+</main>
 
   <footer class="site-footer">
     <div class="container">
       <a href="/">About me</a>
+      <a class="rss-link" href="/feed.xml">RSS</a>
       <span>My rambling rant collection that may eventually align with my true nature</span>
     </div>
   </footer>
 
+  <script src="/blog/blog.js"></script>
 </body>
 </html>
