@@ -168,6 +168,31 @@ def render_json_ld(posts: list[dict]) -> str:
     )
 
 
+def ensure_footer_rss_link(page: str) -> str:
+    footer_match = re.search(
+        r'<footer\b(?=[^>]*\bclass="site-footer")[\s\S]*?</footer>',
+        page,
+        re.IGNORECASE,
+    )
+    if not footer_match:
+        raise SystemExit(f"Could not find the site footer in {INDEX_PATH}")
+
+    footer = footer_match.group(0)
+    if 'class="rss-link"' not in footer:
+        updated, count = re.subn(
+            r'(<a\b[^>]*\bhref="/">[\s\S]*?</a>)',
+            r'\1\n      <a class="rss-link" href="/feed.xml">RSS</a>',
+            footer,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+        if count != 1:
+            raise SystemExit(f"Could not add the RSS link to the footer in {INDEX_PATH}")
+        page = page[:footer_match.start()] + updated + page[footer_match.end():]
+
+    return page
+
+
 def main() -> None:
     posts = load_posts()
     page = INDEX_PATH.read_text(encoding="utf-8")
@@ -236,6 +261,7 @@ def main() -> None:
             1,
         )
 
+    page = ensure_footer_rss_link(page)
     page = page.replace("<h2>Post</h2>", "<h1>Posts</h1>")
     page = page.replace('  <script src="/blog/posts.js"></script>\n', "")
 

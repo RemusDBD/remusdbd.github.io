@@ -190,6 +190,7 @@ h1 {
 
 .site-footer a { text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
+.rss-link { color: var(--muted); font-size: .78rem; letter-spacing: .12em; }
 
 .sr-only {
   position: absolute;

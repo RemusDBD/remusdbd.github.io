@@ -7,6 +7,7 @@
   <meta name="description" content="">
   <link rel="canonical" href="https://remusdbd.github.io/blog/what-is-the-framework/">
   <link rel="stylesheet" href="/css/blog-article.css">
+  <link rel="alternate" type="application/rss+xml" title="RemusDBD RSS Feed" href="https://remusdbd.github.io/feed.xml">
 </head>
 <body>
   <header class="site-header">
@@ -210,6 +211,17 @@
 
       <p>想像一下在 <a href="https://zh.wikipedia.org/wiki/%E9%AA%87%E5%AE%A2%E5%BC%82%E6%AC%A1%E5%85%83" target="_blank" rel="noopener noreferrer">The Thirteenth Floor</a> 的道格拉斯跟大衛，</p>
       <p>若沒了靈魂地活着，跟真人的大衛又有何用處。</p>
+
+    <section class="chapter-colophon" aria-label="Email chapter updates">
+      <p class="colophon-note">連載追更 · 新章直達信箱</p>
+      <form class="quiet-form" data-subscription-form method="get">
+        <label class="sr-only" for="chapter-subscription-email-08">Email address</label>
+        <input id="chapter-subscription-email-08" type="email" name="email" placeholder="your@email.com" autocomplete="email" required disabled>
+        <button type="submit" disabled>訂閱 →</button>
+      </form>
+      <p class="subscription-status" data-subscription-status aria-live="polite"></p>
+      <noscript><p class="subscription-noscript">電子郵件訂閱尚未啟用。可使用 RSS 閱讀新章。</p></noscript>
+    </section>
   </article>
   <aside class="side-rail rail-right" aria-label="Chapter information and navigation">
     <h1 class="vertical-header">
@@ -223,8 +235,10 @@
   <footer class="site-footer">
     <div class="container">
       <a href="/">About me</a>
+      <a class="rss-link" href="/feed.xml">RSS</a>
       <span>My rambling rant collection that may eventually align with my true nature</span>
     </div>
   </footer>
+  <script src="/blog/blog.js"></script>
 </body>
 </html>

@@ -273,6 +273,102 @@ nav a:hover, nav a[aria-current="page"] { color: var(--text); }
 
 .site-footer a { text-decoration: none; }
 .site-footer a:hover { color: var(--text); text-decoration: underline; }
+.site-footer .rss-link { color: var(--muted); font-size: .78rem; letter-spacing: .12em; }
+
+.chapter-colophon {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .8rem 1.5rem;
+  margin-top: 4.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px dashed var(--border);
+}
+
+.colophon-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: .82rem;
+  letter-spacing: .14em;
+}
+
+.quiet-form {
+  display: flex;
+  align-items: center;
+  min-width: min(100%, 260px);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: .3rem;
+  transition: border-color .25s ease;
+}
+
+.quiet-form:focus-within { border-bottom-color: var(--accent); }
+
+.quiet-form input {
+  width: 195px;
+  max-width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: .82rem;
+  letter-spacing: .05em;
+}
+
+.quiet-form input::placeholder { color: var(--muted); opacity: .6; }
+
+.quiet-form input:disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+
+.quiet-form button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .82rem;
+  letter-spacing: .12em;
+  cursor: pointer;
+  padding: 0 0 0 .75rem;
+  white-space: nowrap;
+  transition: color .2s ease, transform .2s ease;
+}
+
+.quiet-form button:hover,
+.quiet-form button:focus-visible {
+  color: var(--accent);
+  transform: translateX(2px);
+}
+
+.quiet-form button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.subscription-status {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.subscription-status:empty { display: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 @media (max-width: 860px) {
   .container { width: min(calc(100% - 32px), 720px); }
@@ -373,6 +469,16 @@ nav a:hover, nav a[aria-current="page"] { color: var(--text); }
     margin: 0;
     font-size: .72rem;
   }
+
+  .chapter-colophon {
+    align-items: stretch;
+    flex-direction: column;
+    margin-top: 3.5rem;
+    gap: .75rem;
+  }
+
+  .quiet-form { width: 100%; }
+  .quiet-form input { flex: 1 1 auto; width: auto; }
 
   .site-footer .container {
     align-items: flex-start;

@@ -26,6 +26,10 @@ READER_BODY_RE = re.compile(
     re.IGNORECASE,
 )
 HR_RE = re.compile(r"<hr\b[^>]*>", re.IGNORECASE)
+COLOPHON_RE = re.compile(
+    r'<section\b(?=[^>]*\bclass="chapter-colophon")[^>]*>[\s\S]*?</section>',
+    re.IGNORECASE,
+)
 ANCHOR_RE = re.compile(r"<a\b[^>]*>", re.IGNORECASE)
 HREF_RE = re.compile(r'(\bhref\s*=\s*)(["\'])(.*?)\2', re.IGNORECASE)
 TARGET_REL_RE = re.compile(
@@ -130,6 +134,58 @@ def render_rail_link(
     )
 
 
+def render_chapter_colophon(chapter_number: int) -> str:
+    email_id = f"chapter-subscription-email-{chapter_number:02d}"
+    return "\n".join([
+        '    <section class="chapter-colophon" aria-label="Email chapter updates">',
+        '      <p class="colophon-note">連載追更 · 新章直達信箱</p>',
+        '      <form class="quiet-form" data-subscription-form method="get">',
+        f'        <label class="sr-only" for="{email_id}">Email address</label>',
+        f'        <input id="{email_id}" type="email" name="email" placeholder="your@email.com" autocomplete="email" required disabled>',
+        '        <button type="submit" disabled>訂閱 →</button>',
+        '      </form>',
+        '      <p class="subscription-status" data-subscription-status aria-live="polite"></p>',
+        '      <noscript><p class="subscription-noscript">電子郵件訂閱尚未啟用。可使用 RSS 閱讀新章。</p></noscript>',
+        '    </section>',
+    ])
+
+
+def ensure_article_footer_rss(page: str, path: Path) -> str:
+    footer_match = re.search(
+        r'<footer\b(?=[^>]*\bclass="site-footer")[\s\S]*?</footer>',
+        page,
+        re.IGNORECASE,
+    )
+    if not footer_match:
+        raise SystemExit(f"Could not find the site footer in {path}")
+
+    footer = footer_match.group(0)
+    if 'class="rss-link"' not in footer:
+        updated, count = re.subn(
+            r'(<a\b[^>]*\bhref="/">[\s\S]*?</a>)',
+            r'\1\n      <a class="rss-link" href="/feed.xml">RSS</a>',
+            footer,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+        if count != 1:
+            raise SystemExit(f"Could not add the RSS link to the footer in {path}")
+        page = page[:footer_match.start()] + updated + page[footer_match.end():]
+
+    if 'src="/blog/blog.js"' not in page:
+        page, count = re.subn(
+            r"</body\s*>",
+            '  <script src="/blog/blog.js"></script>\n</body>',
+            page,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+        if count != 1:
+            raise SystemExit(f"Could not load the shared blog script in {path}")
+
+    return page
+
+
 def render_reader_shell(
     body: str,
     post: dict,
@@ -183,6 +239,8 @@ def transform_page(
 
     total = len(posts)
     chapter_number = total - index
+    body = COLOPHON_RE.sub("", body).rstrip()
+    body += "\n\n" + render_chapter_colophon(chapter_number)
     previous_post = posts[index + 1] if index + 1 < total else None
     next_post = posts[index - 1] if index > 0 else None
     reader_main = render_reader_shell(
@@ -206,6 +264,7 @@ def transform_page(
     elif new_stylesheet not in output:
         raise SystemExit(f"Could not find the blog stylesheet link in {path}")
 
+    output = ensure_article_footer_rss(output, path)
     return output, link_counts
 
 

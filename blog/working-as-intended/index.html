@@ -7,6 +7,7 @@
   <meta name="description" content="">
   <link rel="canonical" href="https://remusdbd.github.io/blog/working-as-intended/">
   <link rel="stylesheet" href="/css/blog-article.css">
+  <link rel="alternate" type="application/rss+xml" title="RemusDBD RSS Feed" href="https://remusdbd.github.io/feed.xml">
 </head>
 <body>
   <header class="site-header">
@@ -24,7 +25,7 @@
     <a class="rail-toc" href="/blog/" aria-label="Return to table of contents">目次</a>
 
   </aside>
-  <article class="article-body" lang="zh-Hant">
+  <article class="article-body"lang="zh-Hant">
 <p>愛，是一面鏡子——你看清自己幾分，便能愛這世界幾分。</p>
 
       <blockquote>
@@ -352,6 +353,17 @@
         有生之年都不会明白</p>
         <p><a href="https://youtu.be/dU27W43li54">因为爱所以爱 -- 谢霆锋 </a></p>
       </blockquote>
+
+    <section class="chapter-colophon" aria-label="Email chapter updates">
+      <p class="colophon-note">連載追更 · 新章直達信箱</p>
+      <form class="quiet-form" data-subscription-form method="get">
+        <label class="sr-only" for="chapter-subscription-email-13">Email address</label>
+        <input id="chapter-subscription-email-13" type="email" name="email" placeholder="your@email.com" autocomplete="email" required disabled>
+        <button type="submit" disabled>訂閱 →</button>
+      </form>
+      <p class="subscription-status" data-subscription-status aria-live="polite"></p>
+      <noscript><p class="subscription-noscript">電子郵件訂閱尚未啟用。可使用 RSS 閱讀新章。</p></noscript>
+    </section>
   </article>
   <aside class="side-rail rail-right" aria-label="Chapter information and navigation">
     <h1 class="vertical-header">
@@ -365,8 +377,10 @@
   <footer class="site-footer">
     <div class="container">
       <a href="/">About me</a>
+      <a class="rss-link" href="/feed.xml">RSS</a>
       <span>My rambling rant collection that may eventually align with my true nature</span>
     </div>
   </footer>
+  <script src="/blog/blog.js"></script>
 </body>
 </html>
