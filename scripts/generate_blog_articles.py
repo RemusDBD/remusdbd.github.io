@@ -144,8 +144,7 @@ def render_chapter_colophon(chapter_number: int) -> str:
         f'        <input id="{email_id}" type="email" name="email" placeholder="your@email.com" autocomplete="email" required disabled>',
         '        <button type="submit" disabled>訂閱 →</button>',
         '      </form>',
-        '      <p class="subscription-status" data-subscription-status aria-live="polite"></p>',
-        '      <noscript><p class="subscription-noscript">電子郵件訂閱尚未啟用。可使用 RSS 閱讀新章。</p></noscript>',
+        '      <p class="subscription-status" data-subscription-status aria-live="polite">電子郵件訂閱尚未啟用。可先使用 RSS 閱讀新章。</p>',
         '    </section>',
     ])
 
