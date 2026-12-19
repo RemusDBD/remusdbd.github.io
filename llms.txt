@@ -19,7 +19,8 @@ The first-party blog contains original articles in Traditional Chinese (BCP 47 l
 - XML sitemap: https://remusdbd.github.io/sitemap.xml
 
 Selected first-party articles:
-
+- 2026-12-18 — Working as intended: https://remusdbd.github.io/blog/working-as-intended/
+- 2026-12-14 — 我骨中的骨，肉中的肉、涯てより開く: https://remusdbd.github.io/blog/bone-of-my-bones-flesh-of-my-flesh-hate-yori-hiraku/
 - 2026-11-14 — Rigged Workplace Only Protect the Star: https://remusdbd.github.io/blog/rigged-workplace-only-protect-the-star/
 - 2026-11-07 — 根源：月球漫步: https://remusdbd.github.io/blog/the-source-moonwalk/
 - 2026-10-13 — 遇溺缺的是 AI 還是一條通 泳池帝國 的路?: https://remusdbd.github.io/blog/drowning-ai-or-pool-empire/
