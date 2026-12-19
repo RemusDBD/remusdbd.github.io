@@ -8,6 +8,7 @@ on:
       - "blog/**/*.html"
       - "blog/*.html"
       - "blog/posts.js"
+      - "blog/blog.js"
       - "index.html"
       - "about/index.html"
       - "llms.txt"
@@ -101,7 +102,16 @@ jobs:
               assert 'class="rss-link" href="/feed.xml"' in page, path
               assert 'src="/blog/blog.js"' in page, path
               assert 'type="application/rss+xml"' in page, path
-          print(f"Validated {len(items)} RSS items and {len(posts)} chapter pages.")
+              assert 'class="quiet-form" data-subscription-form method="post"' in page, path
+              assert "api.follow.it/subscription-form/" not in page, path
+
+          subscription_js = Path("blog/blog.js").read_text(encoding="utf-8")
+          assert subscription_js.count("api.follow.it/subscription-form/") == 1
+          assert 'const BLOG_SUBSCRIPTION_ACTION_URL = "https://' in subscription_js
+          assert 'form.method = "post";' in subscription_js
+          generator = Path("scripts/generate_blog_articles.py").read_text(encoding="utf-8")
+          assert 'data-subscription-form method="post"' in generator
+          print(f"Validated {len(items)} RSS items and {len(posts)} POST subscription forms.")
           PY
 
       - name: Generate sitemap
