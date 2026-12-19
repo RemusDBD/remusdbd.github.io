@@ -1,7 +1,6 @@
 (() => {
-  // Phase 2: paste the RSS-to-email provider's form action URL here.
-  // This is the only subscription endpoint setting used by the site.
-  const BLOG_SUBSCRIPTION_ACTION_URL = "";
+  // Follow.it form action. Keep the endpoint centralized here.
+  const BLOG_SUBSCRIPTION_ACTION_URL = "https://api.follow.it/subscription-form/VGR6bUFLMGVCQVgxTElIREpoWGJRcFBLQ1I2dlErL3ZHTVMvN1Zyb2dmaE5DbitCT3pxZEtIbjB0NVBQYzFVN2ZQWFBrN0NQTlZjdzhYc1N3d1lnR21yTWN6SHVpaXp0TUNSSGFQS3IxS055a2ZQelg2MjNiczYySEZrbFZjM1h8Ny9KTHprUFlnTGhuSkRLZjloSTRlRzBEMTNFc2lYY21xUlpYZ1NzdVFXND0=/8";
 
   const toc = document.querySelector("#posts.toc-scroll");
   if (toc) {
@@ -23,7 +22,7 @@
 
     if (validEndpoint) {
       form.action = endpoint;
-      form.method = "get";
+      form.method = "post";
       if (input) input.disabled = false;
       if (submitButton) submitButton.disabled = false;
       if (status) status.textContent = "";
