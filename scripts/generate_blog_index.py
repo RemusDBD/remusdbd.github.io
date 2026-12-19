@@ -119,31 +119,15 @@ def load_posts() -> list[dict]:
     return sorted(posts, key=lambda post: post["date"], reverse=True)
 
 
-def render_card(post: dict) -> str:
+def render_chapter(post: dict, chapter_number: int) -> str:
     esc = lambda value: html.escape(str(value), quote=True)
-    tags_json = json.dumps(post["tags"], ensure_ascii=False, separators=(",", ":"))
-    tags_attribute = esc(tags_json)
+    display_date = datetime.strptime(post["date"], "%Y-%m-%d").strftime("%Y.%m.%d")
 
-    meta = f'<time datetime="{esc(post["date"])}">{esc(post["date"])}</time>'
-    if post["readingTime"]:
-        meta += f'<span>·</span><span>{esc(post["readingTime"])}</span>'
-
-    excerpt = f'\n          <p>{esc(post["excerpt"])}</p>' if post["excerpt"] else ""
-    tags_html = "".join(
-        f'<span class="post-tag">{esc(tag)}</span>' for tag in post["tags"]
-    )
-    tags_block = (
-        f'\n          <div class="post-tags">{tags_html}</div>'
-        if tags_html
-        else ""
-    )
-
-    return f'''      <article class="post-card" lang="{esc(post["inLanguage"])}" data-tags="{tags_attribute}">
-        <div class="post-meta">{meta}</div>
-        <h2><a href="{esc(post["url"])}">{esc(post["title"])}</a></h2>{excerpt}{tags_block}
-        <a class="read-more" href="{esc(post["url"])}">Read article →</a>
+    return f'''      <article class="chapter" lang="{esc(post["inLanguage"])}">
+        <p class="chapter-number">第 {chapter_number:02d} 話</p>
+        <h2 class="chapter-title"><a href="{esc(post["url"])}">{esc(post["title"])}</a></h2>
+        <time class="chapter-date" datetime="{esc(post["date"])}">{display_date}</time>
       </article>'''
-
 
 def render_json_ld(posts: list[dict]) -> str:
     blog_posts = []
@@ -191,7 +175,7 @@ def main() -> None:
     section_match = POSTS_SECTION_RE.search(page)
     if not section_match:
         raise SystemExit(f'Could not find <section id="posts"> in {INDEX_PATH}')
-    cards_html = "\n".join(render_card(post) for post in posts)
+    cards_html = "\n".join(\n        render_chapter(post, len(posts) - index)\n        for index, post in enumerate(posts)\n    )
     page = POSTS_SECTION_RE.sub(
         lambda match: match.group(1) + "\n" + cards_html + "\n    " + match.group(2),
         page,
@@ -253,7 +237,7 @@ def main() -> None:
     page = page.replace('  <script src="/blog/posts.js"></script>\n', "")
 
     INDEX_PATH.write_text(page, encoding="utf-8")
-    print(f"Generated {INDEX_PATH}: {len(posts)} static post cards with source-language metadata and Blog JSON-LD entries.")
+    print(f"Generated {INDEX_PATH}: {len(posts)} numbered static chapters with source-language metadata and Blog JSON-LD entries.")
 
 
 if __name__ == "__main__":
