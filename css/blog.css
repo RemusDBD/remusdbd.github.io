@@ -125,7 +125,7 @@ h1 {
   margin: 0;
   overflow: hidden;
   writing-mode: vertical-rl;
-  text-orientation: mixed;
+  text-orientation: upright;
   font-size: 1.12rem;
   line-height: 1.65;
   font-weight: 500;
