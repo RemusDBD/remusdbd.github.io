@@ -23,6 +23,7 @@
     if (validEndpoint) {
       form.action = endpoint;
       form.method = "post";
+      form.target = "_blank"; // open a pop-up for sub redirction
       if (input) input.disabled = false;
       if (submitButton) submitButton.disabled = false;
       if (status) status.textContent = "";
