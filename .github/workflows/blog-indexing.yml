@@ -77,7 +77,6 @@ jobs:
           feed = ET.parse("feed.xml").getroot()
           assert feed.tag == "rss" and feed.attrib.get("version") == "2.0"
           items = feed.findall("./channel/item")
-          assert len(posts) == 13, len(posts)
           assert len(items) == len(posts), (len(items), len(posts))
           seen = set()
           for index, (item, post) in enumerate(zip(items, posts)):

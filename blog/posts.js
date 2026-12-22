@@ -7,6 +7,13 @@
 
 window.BLOG_POSTS = [
   {
+    title: "使命",
+    date: "2026-12-23",
+    tags: [],
+    excerpt: "",
+    url: "/blog/mission/"
+  },
+  {
     title: "Working as intended",
     date: "2026-12-18",
     tags: [],
