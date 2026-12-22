@@ -193,7 +193,7 @@ def render_reader_shell(
 ) -> str:
     display_date = datetime.strptime(
         post["date"], "%Y-%m-%d"
-    ).strftime("%Y.%m.%d")
+    ).strftime("%Y-%m-%d")
 
     return "\n".join([
         '<main class="book-spread" data-reader-layout="light-novel">',

@@ -121,7 +121,7 @@ def load_posts() -> list[dict]:
 
 def render_chapter(post: dict, chapter_number: int) -> str:
     esc = lambda value: html.escape(str(value), quote=True)
-    display_date = datetime.strptime(post["date"], "%Y-%m-%d").strftime("%Y.%m.%d")
+    display_date = datetime.strptime(post["date"], "%Y-%m-%d").strftime("%Y-%m-%d")
 
     return f'''      <article class="chapter" lang="{esc(post["inLanguage"])}">
         <p class="chapter-number">第 {chapter_number:02d} 話</p>
