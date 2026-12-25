@@ -7,6 +7,13 @@
 
 window.BLOG_POSTS = [
   {
+    title: "破鏡重圓",
+    date: "2026-12-25",
+    tags: [],
+    excerpt: "",
+    url: "/blog/broken-mirror-reunion/"
+  },
+  {
     title: "使命",
     date: "2026-12-23",
     tags: [],
