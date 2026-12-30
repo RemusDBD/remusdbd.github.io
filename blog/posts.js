@@ -7,6 +7,13 @@
 
 window.BLOG_POSTS = [
   {
+    title: "慎厥所脩",
+    date: "2026-12-31",
+    tags: [],
+    excerpt: "",
+    url: "/blog/shen-jue-suo-xiu/"
+  },
+  {
     title: "破鏡重圓",
     date: "2026-12-25",
     tags: [],
