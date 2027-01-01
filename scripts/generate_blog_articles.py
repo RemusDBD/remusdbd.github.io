@@ -291,12 +291,12 @@ def ensure_article_seo(page: str, post: dict, language: str, path: Path) -> str:
         page = upsert_head_element(page, pattern, replacement, path)
 
     if 'rel="icon" href="/assets/img/favicons/favicon.svg"' not in page:
-        head_end = re.search(r"</head\\s*>", page, re.IGNORECASE)
+        head_end = re.search(r"</head\s*>", page, re.IGNORECASE)
         if not head_end:
             raise SystemExit(f"Could not find </head> while adding favicon to {path}")
         favicon_links = (
-            '  <link rel="icon" href="/assets/img/favicons/favicon.svg" type="image/svg+xml">\\n'
-            '  <link rel="alternate icon" href="/assets/img/favicons/favicon.ico">\\n'
+            '  <link rel="icon" href="/assets/img/favicons/favicon.svg" type="image/svg+xml">\n'
+            '  <link rel="alternate icon" href="/assets/img/favicons/favicon.ico">\n'
         )
         page = page[:head_end.start()] + favicon_links + page[head_end.start():]
 
@@ -397,7 +397,7 @@ def transform_page(
             raise SystemExit(f"Could not find </head> while restoring stylesheet in {path}")
         output = (
             output[:head_end.start()]
-            + "  " + new_stylesheet + "\\n"
+            + "  " + new_stylesheet + "\n"
             + output[head_end.start():]
         )
 
