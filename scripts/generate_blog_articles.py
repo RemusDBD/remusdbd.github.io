@@ -407,7 +407,7 @@ def transform_page(
     # article metadata and the visible article header.
     output, brand_count = re.subn(
         r'<a\b(?=[^>]*\bclass="brand")[^>]*>[\s\S]*?</a>',
-        '<a class="brand" href="/">RemusDBD<span> · Blog</span></a>',
+        '<a class="brand" href="/blog/">Empower true potential and escape the structure<span></span></a>',
         output,
         count=1,
         flags=re.IGNORECASE,
