@@ -129,7 +129,7 @@ def render_chapter(post: dict, chapter_number: int) -> str:
         <time class="chapter-date" datetime="{esc(post["date"])}">{display_date}</time>
       </article>'''
 
-def render_json_ld(posts: list[dict]) -> str:
+def render_json_ld(posts: list[dict], blog_name: str, blog_description: str) -> str:
     blog_posts = []
     for post in posts:
         article_url = SITE + post["url"]
@@ -152,8 +152,8 @@ def render_json_ld(posts: list[dict]) -> str:
         "@context": "https://schema.org",
         "@type": "Blog",
         "@id": SITE + "/blog/#blog",
-        "name": "RemusDBD Blog",
-        "description": "First-person blog-posts by RemusDBD for empower true potential and escape the structure.",
+        "name": blog_name,
+        "description": blog_description,
         "url": SITE + "/blog/",
         "author": {"@id": SITE + "/#person"},
         "blogPost": blog_posts,
@@ -166,6 +166,31 @@ def render_json_ld(posts: list[dict]) -> str:
         + payload
         + "\n</script>"
     )
+
+
+
+def read_blog_schema_metadata(page: str) -> tuple[str, str]:
+    """Preserve the manually maintained Blog name and description in JSON-LD."""
+    match = re.search(
+        r'<script\\b(?=[^>]*\\bid="blog-jsonld")[^>]*>([\\s\\S]*?)</script>',
+        page,
+        re.IGNORECASE,
+    )
+    if not match:
+        raise SystemExit(f"Could not find the Blog JSON-LD script in {INDEX_PATH}")
+
+    try:
+        data = json.loads(match.group(1))
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"Could not parse Blog JSON-LD in {INDEX_PATH}: {exc}") from exc
+
+    name = data.get("name")
+    description = data.get("description")
+    if not isinstance(name, str) or not name.strip():
+        raise SystemExit(f"Blog JSON-LD is missing its manually maintained name in {INDEX_PATH}")
+    if not isinstance(description, str) or not description.strip():
+        raise SystemExit(f"Blog JSON-LD is missing its manually maintained description in {INDEX_PATH}")
+    return name, description
 
 
 def ensure_footer_rss_link(page: str) -> str:
@@ -197,6 +222,8 @@ def main() -> None:
     posts = load_posts()
     page = INDEX_PATH.read_text(encoding="utf-8")
 
+    blog_name, blog_description = read_blog_schema_metadata(page)
+
     section_match = POSTS_SECTION_RE.search(page)
     if not section_match:
         raise SystemExit(f'Could not find <section id="posts"> in {INDEX_PATH}')
@@ -212,45 +239,11 @@ def main() -> None:
 
     if not JSON_LD_RE.search(page):
         raise SystemExit(f"Could not find the JSON-LD script in {INDEX_PATH}")
-    page = JSON_LD_RE.sub(render_json_ld(posts), page, count=1)
-
-    replacements = [
-        (
-            r"<title>[\s\S]*?</title>",
-            "<title>Blog | RemusDBD — Empower true potential and escape the structure</title>",
-        ),
-        (
-            r'<meta property="og:title"[^>]*>',
-            '<meta property="og:title" content="Blog | RemusDBD — Empower true potential and escape the structure" />',
-        ),
-        (
-            r'<meta name="description"[^>]*>',
-            '<meta name="description" content="Read RemusDBD’s blog for empower true potential and escape the structure. Browse original posts in mostly Traditional Chinese." />',
-        ),
-        (
-            r'<meta property="og:url"[^>]*>',
-            '<meta property="og:url" content="https://remusdbd.github.io/blog/" />',
-        ),
-    ]
-    for pattern, replacement in replacements:
-        page, count = re.subn(pattern, replacement, page, count=1, flags=re.IGNORECASE)
-        if count != 1:
-            raise SystemExit(f"Could not update required head element: {pattern}")
-
-    if '<meta property="og:description"' in page:
-        page = re.sub(
-            r'<meta property="og:description"[^>]*>',
-            '<meta property="og:description" content="Read RemusDBD’s blog for empower true potential and escape the structure. Browse original posts in mostly Traditional Chinese." />',
-            page,
-            count=1,
-            flags=re.IGNORECASE,
-        )
-    else:
-        page = page.replace(
-            '<meta name="description"',
-            '<meta property="og:description" content="Read RemusDBD’s blog for empower true potential and escape the structure. Browse original posts in mostly Traditional Chinese." />\n  <meta name="description"',
-            1,
-        )
+    page = JSON_LD_RE.sub(
+        lambda _: render_json_ld(posts, blog_name, blog_description),
+        page,
+        count=1,
+    )
 
     if '<meta name="author"' not in page:
         page = page.replace(
