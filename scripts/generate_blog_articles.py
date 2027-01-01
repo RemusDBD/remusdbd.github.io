@@ -406,7 +406,7 @@ def transform_page(
     # Keep the publisher identity consistent between the homepage, archive,
     # article metadata and the visible article header.
     output, brand_count = re.subn(
-        r'<a\\b(?=[^>]*\\bclass="brand")[^>]*>[\\s\\S]*?</a>',
+        r'<a\b(?=[^>]*\bclass="brand")[^>]*>[\s\S]*?</a>',
         '<a class="brand" href="/">RemusDBD<span> · Blog</span></a>',
         output,
         count=1,
