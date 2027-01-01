@@ -172,7 +172,7 @@ def render_json_ld(posts: list[dict], blog_name: str, blog_description: str) -> 
 def read_blog_schema_metadata(page: str) -> tuple[str, str]:
     """Preserve the manually maintained Blog name and description in JSON-LD."""
     match = re.search(
-        r'<script\\b(?=[^>]*\\bid="blog-jsonld")[^>]*>([\\s\\S]*?)</script>',
+        r'<script\b(?=[^>]*\bid="blog-jsonld")[^>]*>([\s\S]*?)</script>',
         page,
         re.IGNORECASE,
     )
