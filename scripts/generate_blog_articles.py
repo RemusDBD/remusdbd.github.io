@@ -402,6 +402,20 @@ def transform_page(
         )
 
     output = ensure_article_footer_rss(output, path)
+
+    # Keep the publisher identity consistent between the homepage, archive,
+    # article metadata and the visible article header.
+    output, brand_count = re.subn(
+        r'<a\\b(?=[^>]*\\bclass="brand")[^>]*>[\\s\\S]*?</a>',
+        '<a class="brand" href="/">RemusDBD<span> · Blog</span></a>',
+        output,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    if brand_count != 1:
+        raise SystemExit(f"Could not update the article brand link in {path}")
+    output = output.replace('<a href="/">About me</a>', '<a href="/">Home</a>', 1)
+
     output = ensure_article_seo(output, post, language, path)
     return output, link_counts
 
