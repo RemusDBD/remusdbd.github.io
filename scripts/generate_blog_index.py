@@ -153,7 +153,7 @@ def render_json_ld(posts: list[dict]) -> str:
         "@type": "Blog",
         "@id": SITE + "/blog/#blog",
         "name": "RemusDBD Blog",
-        "description": "First-person essays by RemusDBD on systems and architecture, technology and AI, finance and housing, gaming, and personal agency.",
+        "description": "First-person blog-posts by RemusDBD for empower true potential and escape the structure.",
         "url": SITE + "/blog/",
         "author": {"@id": SITE + "/#person"},
         "blogPost": blog_posts,
@@ -217,15 +217,15 @@ def main() -> None:
     replacements = [
         (
             r"<title>[\s\S]*?</title>",
-            "<title>Blog | RemusDBD — Essays on Systems, Technology and Personal Agency</title>",
+            "<title>Blog | RemusDBD — Empower true potential and escape the structure</title>",
         ),
         (
             r'<meta property="og:title"[^>]*>',
-            '<meta property="og:title" content="Blog | RemusDBD — Essays on Systems, Technology and Personal Agency" />',
+            '<meta property="og:title" content="Blog | RemusDBD — Empower true potential and escape the structure" />',
         ),
         (
             r'<meta name="description"[^>]*>',
-            '<meta name="description" content="Read RemusDBD’s essays on systems and architecture, technology and AI, finance and housing, gaming, and personal agency. Browse original posts in English and Traditional Chinese." />',
+            '<meta name="description" content="Read RemusDBD’s blog for empower true potential and escape the structure. Browse original posts in mostly Traditional Chinese." />',
         ),
         (
             r'<meta property="og:url"[^>]*>',
@@ -240,7 +240,7 @@ def main() -> None:
     if '<meta property="og:description"' in page:
         page = re.sub(
             r'<meta property="og:description"[^>]*>',
-            '<meta property="og:description" content="Read RemusDBD’s essays on systems and architecture, technology and AI, finance and housing, gaming, and personal agency. Browse original posts in English and Traditional Chinese." />',
+            '<meta property="og:description" content="Read RemusDBD’s blog for empower true potential and escape the structure. Browse original posts in mostly Traditional Chinese." />',
             page,
             count=1,
             flags=re.IGNORECASE,
@@ -248,7 +248,7 @@ def main() -> None:
     else:
         page = page.replace(
             '<meta name="description"',
-            '<meta property="og:description" content="Read RemusDBD’s essays on systems and architecture, technology and AI, finance and housing, gaming, and personal agency. Browse original posts in English and Traditional Chinese." />\n  <meta name="description"',
+            '<meta property="og:description" content="Read RemusDBD’s blog for empower true potential and escape the structure. Browse original posts in mostly Traditional Chinese." />\n  <meta name="description"',
             1,
         )
 
