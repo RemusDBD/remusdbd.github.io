@@ -277,6 +277,30 @@ def main() -> None:
             1,
         )
 
+    # Keep the public brand hierarchy explicit and the landing summary crawlable.
+    page, count = re.subn(
+        r'<a\\b(?=[^>]*\\bclass="brand")[^>]*>[\\s\\S]*?</a>',
+        '<a class="brand" href="/">RemusDBD<span> · Blog</span></a>',
+        page,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    if count != 1:
+        raise SystemExit(f"Could not update the blog brand link in {INDEX_PATH}")
+
+    page, count = re.subn(
+        r'<section\\b(?=[^>]*\\bclass="hero")[^>]*>[\\s\\S]*?</section>',
+        '<section class="hero">\\n'
+        '    <h1>RemusDBD Blog</h1>\\n'
+        '    <p class="hero-description">Original essays on systems and architecture, technology and AI, finance and housing, gaming, and personal agency. Published in English and Traditional Chinese.</p>\\n'
+        '  </section>',
+        page,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    if count != 1:
+        raise SystemExit(f"Could not update the blog landing summary in {INDEX_PATH}")
+
     page = ensure_footer_rss_link(page)
     page = page.replace("<h2>Post</h2>", "<h1>Posts</h1>")
     page = page.replace('  <script src="/blog/posts.js"></script>\n', "")
