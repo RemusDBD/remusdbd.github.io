@@ -9,6 +9,7 @@ internal article links are generated.
 from __future__ import annotations
 
 import html
+import json
 import re
 from datetime import datetime
 from pathlib import Path
@@ -183,6 +184,135 @@ def ensure_article_footer_rss(page: str, path: Path) -> str:
     return page
 
 
+def upsert_head_element(page: str, pattern: str, replacement: str, path: Path) -> str:
+    updated, count = re.subn(pattern, replacement, page, count=1, flags=re.IGNORECASE)
+    if count:
+        return updated
+
+    head_end = re.search(r"</head\s*>", page, re.IGNORECASE)
+    if not head_end:
+        raise SystemExit(f"Could not find </head> while updating SEO metadata in {path}")
+    return page[:head_end.start()] + "  " + replacement + "\n" + page[head_end.start():]
+
+
+def render_article_jsonld(post: dict, language: str, description: str) -> str:
+    article_url = "https://remusdbd.github.io" + post["url"]
+    data = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "@id": article_url + "#article",
+        "headline": post["title"],
+        "description": description,
+        "url": article_url,
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": article_url,
+        },
+        "datePublished": post["date"],
+        "inLanguage": language,
+        "author": {
+            "@type": "Person",
+            "@id": "https://remusdbd.github.io/#person",
+            "name": "RemusDBD",
+        },
+        "publisher": {
+            "@type": "Person",
+            "@id": "https://remusdbd.github.io/#person",
+            "name": "RemusDBD",
+        },
+        "isPartOf": {
+            "@type": "Blog",
+            "@id": "https://remusdbd.github.io/blog/#blog",
+            "name": "RemusDBD Blog",
+            "url": "https://remusdbd.github.io/blog/",
+        },
+    }
+    if post.get("tags"):
+        data["keywords"] = post["tags"]
+
+    payload = json.dumps(data, ensure_ascii=False, indent=2)
+    payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return '<script type="application/ld+json" id="article-jsonld">\n' + payload + "\n</script>"
+
+
+def ensure_article_seo(page: str, post: dict, language: str, path: Path) -> str:
+    description = post["excerpt"].strip()
+    if not description:
+        raise SystemExit(f"Post has no search description in blog/posts.js: {path}")
+
+    title = post["title"] + " | RemusDBD"
+    canonical = "https://remusdbd.github.io" + post["url"]
+    page = upsert_head_element(
+        page,
+        r"<title\b[^>]*>[\s\S]*?</title>",
+        "<title>" + escape(title) + "</title>",
+        path,
+    )
+    page = upsert_head_element(
+        page,
+        r'<meta\b(?=[^>]*\bname=["\']description["\'])[^>]*>',
+        '<meta name="description" content="' + escape(description) + '">',
+        path,
+    )
+    page = upsert_head_element(
+        page,
+        r'<link\b(?=[^>]*\brel=["\']canonical["\'])[^>]*>',
+        '<link rel="canonical" href="' + escape(canonical) + '">',
+        path,
+    )
+
+    metadata = [
+        (
+            r'<meta\b(?=[^>]*\bproperty=["\']og:title["\'])[^>]*>',
+            '<meta property="og:title" content="' + escape(title) + '">',
+        ),
+        (
+            r'<meta\b(?=[^>]*\bproperty=["\']og:description["\'])[^>]*>',
+            '<meta property="og:description" content="' + escape(description) + '">',
+        ),
+        (
+            r'<meta\b(?=[^>]*\bproperty=["\']og:url["\'])[^>]*>',
+            '<meta property="og:url" content="' + escape(canonical) + '">',
+        ),
+        (
+            r'<meta\b(?=[^>]*\bproperty=["\']og:site_name["\'])[^>]*>',
+            '<meta property="og:site_name" content="RemusDBD">',
+        ),
+        (
+            r'<meta\b(?=[^>]*\bproperty=["\']og:type["\'])[^>]*>',
+            '<meta property="og:type" content="article">',
+        ),
+        (
+            r'<meta\b(?=[^>]*\bname=["\']author["\'])[^>]*>',
+            '<meta name="author" content="RemusDBD">',
+        ),
+    ]
+    for pattern, replacement in metadata:
+        page = upsert_head_element(page, pattern, replacement, path)
+
+    if 'rel="icon" href="/assets/img/favicons/favicon.svg"' not in page:
+        page = upsert_head_element(
+            page,
+            r'<link\b(?=[^>]*\brel=["\']stylesheet["\'])[^>]*>',
+            '<link rel="icon" href="/assets/img/favicons/favicon.svg" type="image/svg+xml">\n'
+            '<link rel="alternate icon" href="/assets/img/favicons/favicon.ico">',
+            path,
+        )
+
+    jsonld = render_article_jsonld(post, language, description)
+    page, count = re.subn(
+        r'<script\b(?=[^>]*\bid=["\']article-jsonld["\'])[^>]*>[\s\S]*?</script>',
+        lambda _: jsonld,
+        page,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    if count == 0:
+        page = upsert_head_element(page, r"(?!)", jsonld, path)
+
+    return page
+
+
 def render_reader_shell(
     body: str,
     post: dict,
@@ -262,6 +392,7 @@ def transform_page(
         raise SystemExit(f"Could not find the blog stylesheet link in {path}")
 
     output = ensure_article_footer_rss(output, path)
+    output = ensure_article_seo(output, post, language, path)
     return output, link_counts
 
 
