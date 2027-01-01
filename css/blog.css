@@ -67,6 +67,14 @@ h1 {
   letter-spacing: .035em;
 }
 
+.hero-description {
+  max-width: 68ch;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
 .toc-scroll {
   display: flex;
   flex-direction: row;
