@@ -392,7 +392,7 @@ def transform_page(
     elif new_stylesheet not in output:
         # Repair older generated pages where SEO metadata insertion accidentally
         # replaced the stylesheet; keep CSS in the head for crawler and user views.
-        head_end = re.search(r"</head\\s*>", output, re.IGNORECASE)
+        head_end = re.search(r"</head\s*>", output, re.IGNORECASE)
         if not head_end:
             raise SystemExit(f"Could not find </head> while restoring stylesheet in {path}")
         output = (
