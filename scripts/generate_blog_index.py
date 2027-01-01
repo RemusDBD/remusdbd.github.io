@@ -152,8 +152,8 @@ def render_json_ld(posts: list[dict]) -> str:
         "@context": "https://schema.org",
         "@type": "Blog",
         "@id": SITE + "/blog/#blog",
-        "name": "Empower true potential and escape the structure",
-        "description": "My rambling rant collection that may eventually align with my true nature",
+        "name": "RemusDBD Blog",
+        "description": "First-person essays by RemusDBD on systems and architecture, technology and AI, finance and housing, gaming, and personal agency.",
         "url": SITE + "/blog/",
         "author": {"@id": SITE + "/#person"},
         "blogPost": blog_posts,
@@ -217,15 +217,15 @@ def main() -> None:
     replacements = [
         (
             r"<title>[\s\S]*?</title>",
-            "<title>Blog — Empower true potential and escape the structure</title>",
+            "<title>Blog | RemusDBD — Essays on Systems, Technology and Personal Agency</title>",
         ),
         (
             r'<meta property="og:title"[^>]*>',
-            '<meta property="og:title" content="Blog — Empower true potential and escape the structure" />',
+            '<meta property="og:title" content="Blog | RemusDBD — Essays on Systems, Technology and Personal Agency" />',
         ),
         (
             r'<meta name="description"[^>]*>',
-            '<meta name="description" content="My rambling rant collection that may eventually align with my true nature" />',
+            '<meta name="description" content="Read RemusDBD’s essays on systems and architecture, technology and AI, finance and housing, gaming, and personal agency. Browse original posts in English and Traditional Chinese." />',
         ),
         (
             r'<meta property="og:url"[^>]*>',
@@ -237,11 +237,18 @@ def main() -> None:
         if count != 1:
             raise SystemExit(f"Could not update required head element: {pattern}")
 
-    if '<meta property="og:description"' not in page:
+    if '<meta property="og:description"' in page:
+        page = re.sub(
+            r'<meta property="og:description"[^>]*>',
+            '<meta property="og:description" content="Read RemusDBD’s essays on systems and architecture, technology and AI, finance and housing, gaming, and personal agency. Browse original posts in English and Traditional Chinese." />',
+            page,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+    else:
         page = page.replace(
-            '<meta name="description" content="My rambling rant collection that may eventually align with my true nature" />',
-            '<meta name="description" content="My rambling rant collection that may eventually align with my true nature" />\n'
-            '  <meta property="og:description" content="My rambling rant collection that may eventually align with my true nature" />',
+            '<meta name="description"',
+            '<meta property="og:description" content="Read RemusDBD’s essays on systems and architecture, technology and AI, finance and housing, gaming, and personal agency. Browse original posts in English and Traditional Chinese." />\n  <meta name="description"',
             1,
         )
 
@@ -249,6 +256,15 @@ def main() -> None:
         page = page.replace(
             '<meta name="description"',
             '<meta name="author" content="RemusDBD" />\n  <meta name="description"',
+            1,
+        )
+
+    if 'rel="icon" href="/assets/img/favicons/favicon.svg"' not in page:
+        page = page.replace(
+            '  <link rel="stylesheet" href="/css/blog.css">',
+            '  <link rel="icon" href="/assets/img/favicons/favicon.svg" type="image/svg+xml">\n'
+            '  <link rel="alternate icon" href="/assets/img/favicons/favicon.ico">\n'
+            '  <link rel="stylesheet" href="/css/blog.css">',
             1,
         )
 
