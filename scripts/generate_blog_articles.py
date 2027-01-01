@@ -291,13 +291,14 @@ def ensure_article_seo(page: str, post: dict, language: str, path: Path) -> str:
         page = upsert_head_element(page, pattern, replacement, path)
 
     if 'rel="icon" href="/assets/img/favicons/favicon.svg"' not in page:
-        page = upsert_head_element(
-            page,
-            r'<link\b(?=[^>]*\brel=["\']stylesheet["\'])[^>]*>',
-            '<link rel="icon" href="/assets/img/favicons/favicon.svg" type="image/svg+xml">\n'
-            '<link rel="alternate icon" href="/assets/img/favicons/favicon.ico">',
-            path,
+        head_end = re.search(r"</head\\s*>", page, re.IGNORECASE)
+        if not head_end:
+            raise SystemExit(f"Could not find </head> while adding favicon to {path}")
+        favicon_links = (
+            '  <link rel="icon" href="/assets/img/favicons/favicon.svg" type="image/svg+xml">\\n'
+            '  <link rel="alternate icon" href="/assets/img/favicons/favicon.ico">\\n'
         )
+        page = page[:head_end.start()] + favicon_links + page[head_end.start():]
 
     jsonld = render_article_jsonld(post, language, description)
     page, count = re.subn(
@@ -389,7 +390,16 @@ def transform_page(
     if old_stylesheet in output:
         output = output.replace(old_stylesheet, new_stylesheet, 1)
     elif new_stylesheet not in output:
-        raise SystemExit(f"Could not find the blog stylesheet link in {path}")
+        # Repair older generated pages where SEO metadata insertion accidentally
+        # replaced the stylesheet; keep CSS in the head for crawler and user views.
+        head_end = re.search(r"</head\\s*>", output, re.IGNORECASE)
+        if not head_end:
+            raise SystemExit(f"Could not find </head> while restoring stylesheet in {path}")
+        output = (
+            output[:head_end.start()]
+            + "  " + new_stylesheet + "\\n"
+            + output[head_end.start():]
+        )
 
     output = ensure_article_footer_rss(output, path)
     output = ensure_article_seo(output, post, language, path)
